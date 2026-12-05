@@ -1,0 +1,2287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learn Integration from Zero — Interactive Visual Playground</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f4f7fb;
+      --bg-card: #ffffff;
+      --bg-subtle: #eef2f7;
+      --bg-canvas: #ffffff;
+      --border: #dce4ee;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --primary: #0284c7;
+      --primary-soft: rgba(2, 132, 199, 0.12);
+      --emerald: #059669;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --coral: #e11d48;
+      --coral-soft: rgba(244, 63, 94, 0.14);
+      --amber: #d97706;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --violet: #7c3aed;
+      --violet-soft: rgba(124, 58, 237, 0.13);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    html.dark {
+      --bg-page: #0b1120;
+      --bg-card: #131c31;
+      --bg-subtle: #1c2842;
+      --bg-canvas: #0d1526;
+      --border: #263450;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+      --primary: #38bdf8;
+      --primary-soft: rgba(56, 189, 248, 0.15);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.16);
+      --coral: #fb7185;
+      --coral-soft: rgba(251, 113, 133, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.16);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Top Header */
+    header {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1560px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0284c7, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .badge-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .segmented-group {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-main);
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.28);
+    }
+
+    .toggle-pill-btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-pill-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .toggle-pill-btn.active-jargon {
+      background: var(--violet-soft);
+      border-color: var(--violet);
+      color: var(--violet);
+    }
+
+    /* Main Grid Layout */
+    main {
+      max-width: 1560px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 20px 28px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 1060px) {
+      main {
+        grid-template-columns: 8fr 4fr;
+      }
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Guided Story Banner */
+    .story-card {
+      border-left: 5px solid var(--primary);
+    }
+
+    .story-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .step-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .step-pill {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .step-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .step-nav {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-sm:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-sm.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .story-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .story-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Mini-Game Banner */
+    .game-card {
+      border-left: 5px solid var(--amber);
+    }
+
+    .game-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .game-badges {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .level-tag {
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .score-tag {
+      color: var(--emerald);
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .game-feedback {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .game-feedback.success {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald);
+    }
+
+    .game-feedback.retry {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid var(--amber);
+    }
+
+    /* Analogy Toolbar & Visual Stage */
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .analogy-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .analogy-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-soft);
+      margin-right: 4px;
+    }
+
+    .analogy-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .analogy-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .play-btn {
+      border: none;
+      background: var(--emerald);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 3px 10px rgba(16, 185, 129, 0.25);
+      transition: transform 0.1s ease;
+    }
+
+    .play-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    /* Analogy Companion Widget (Water Tank / Car Odometer) */
+    .analogy-widget {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .analogy-info {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .analogy-info h3 {
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .analogy-info p {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .analogy-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .metric-mini {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 9px;
+    }
+
+    .metric-mini span {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-soft);
+    }
+
+    .metric-mini strong {
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .tank-box {
+      width: 190px;
+      height: 126px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    /* Canvas Wrappers */
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      height: 365px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      touch-action: none;
+    }
+
+    .canvas-container.secondary {
+      height: 205px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Floating Canvas Overlays */
+    .canvas-pill-tl {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      pointer-events: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .canvas-pill-br {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      pointer-events: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .slice-tooltip {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      pointer-events: none;
+      background: var(--bg-card);
+      border: 2px solid var(--amber);
+      border-radius: 14px;
+      padding: 9px 13px;
+      font-size: 0.76rem;
+      box-shadow: var(--shadow-md);
+      z-index: 10;
+    }
+
+    /* Right Sidebar Controls */
+    .section-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-soft);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .translator-card {
+      border-top: 5px solid var(--emerald);
+    }
+
+    .plain-story-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+
+    .stats-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+
+    .stat-tile {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 6px;
+    }
+
+    .stat-tile.highlight {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+    }
+
+    .stat-tile .lbl {
+      font-size: 0.67rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-soft);
+    }
+
+    .stat-tile .val {
+      font-size: 0.98rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .signed-split-bar {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .jargon-panel {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--violet-soft);
+      border: 1px solid var(--violet);
+      font-size: 0.78rem;
+    }
+
+    /* Shape Preset Grid */
+    .shape-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .shape-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: inherit;
+      text-align: left;
+      padding: 10px 11px;
+      border-radius: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .shape-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .shape-btn.active {
+      background: var(--primary-soft);
+      border: 2px solid var(--primary);
+    }
+
+    .shape-btn .title {
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .shape-btn .sub {
+      font-size: 0.7rem;
+      color: var(--text-soft);
+      margin-top: 2px;
+    }
+
+    /* Sliders & Action Buttons */
+    .slider-block {
+      margin-bottom: 14px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type=range]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 22px;
+      width: 22px;
+      border-radius: 50%;
+      margin-top: -8px;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      transition: transform 0.1s ease;
+    }
+
+    input[type=range]:hover::-webkit-slider-thumb {
+      transform: scale(1.12);
+    }
+
+    #slider-a::-webkit-slider-thumb { background: #0284c7; }
+    #slider-b::-webkit-slider-thumb { background: #7c3aed; }
+    #slider-n::-webkit-slider-thumb { background: #d97706; }
+
+    .magic-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #f59e0b, #10b981);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .magic-btn:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    .quick-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .quick-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 7px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quick-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .tracker-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tracker-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <path d="M16 4c-2 0-3 1.5-3.5 4l-1 8C11 18.5 10 20 8 20" stroke-linecap="round"/>
+            <rect x="4" y="13" width="3.5" height="6" rx="0.8" fill="rgba(255,255,255,0.35)" stroke="#ffffff" stroke-width="1.5"/>
+            <rect x="15.5" y="9" width="3.5" height="10" rx="0.8" fill="rgba(255,255,255,0.35)" stroke="#ffffff" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1>Learn Integration from Zero</h1>
+            <span class="badge-pill">Visual First • Zero Jargon</span>
+          </div>
+          <p>Slice curvy shapes into simple rectangles and watch how totals add up</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- Main Mode Switcher -->
+        <div class="segmented-group" role="group">
+          <button id="tab-story" class="seg-btn active">📖 Learn Step-by-Step</button>
+          <button id="tab-sandbox" class="seg-btn">🎛️ Free Playground</button>
+          <button id="tab-game" class="seg-btn">🎯 Target Challenge</button>
+        </div>
+
+        <!-- Zero-Jargon Toggle Switch -->
+        <button id="jargon-toggle" class="toggle-pill-btn" title="Switch between Plain English and Official Calculus Notation">
+          <span>🎓</span>
+          <span id="jargon-btn-text">Math Symbols: OFF (Plain English)</span>
+        </button>
+
+        <!-- Light / Dark Theme Toggle -->
+        <button id="theme-toggle" class="toggle-pill-btn" title="Switch Daylight / Dark Mode">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main>
+
+    <!-- LEFT / CENTER VISUAL STAGE -->
+    <div class="col-stack">
+
+      <!-- 1. GUIDED 4-STEP STORY CARD -->
+      <section id="story-section" class="card story-card">
+        <div class="story-header">
+          <div class="step-pills">
+            <button data-step="1" class="step-pill active">1. Easy Rectangles</button>
+            <button data-step="2" class="step-pill">2. Curvy Hills (Slices)</button>
+            <button data-step="3" class="step-pill">3. Above & Below Ground</button>
+            <button data-step="4" class="step-pill">4. Running Total Map</button>
+          </div>
+          <div class="step-nav">
+            <button id="prev-step" class="btn-sm" disabled>← Back</button>
+            <button id="next-step" class="btn-sm primary">Next Step →</button>
+          </div>
+        </div>
+        <h2 id="story-title" class="story-title">Step 1: Area = Just Adding Rectangles (The Easy Part!)</h2>
+        <p id="story-desc" class="story-desc">
+          Start with a flat roof at <strong>Height = 3</strong>. Drag the purple <strong>Finish Flag</strong> left or right. Finding the shaded area is just elementary school math: <strong>Height × Width</strong>!
+        </p>
+      </section>
+
+      <!-- 2. MINI-GAME CHALLENGE BANNER -->
+      <section id="game-section" class="card game-card hidden">
+        <div class="game-top">
+          <div>
+            <div class="game-badges">
+              <span class="level-tag">LEVEL <span id="game-lvl-num">1</span> OF 3</span>
+              <span class="score-tag">⭐ Score: <span id="game-score">0</span></span>
+            </div>
+            <h2 id="game-prompt" class="story-title">Fill the Water Tank to exactly +12.0 Liters!</h2>
+            <p id="game-hint" class="story-desc">Drag the purple Finish Flag right until the Water Tank reaches 12.0 L.</p>
+          </div>
+          <div class="step-nav">
+            <button id="check-game" class="play-btn">Check Answer!</button>
+            <button id="skip-game" class="btn-sm">Skip →</button>
+          </div>
+        </div>
+        <div id="game-feedback" class="game-feedback hidden"></div>
+      </section>
+
+      <!-- 3. INTERACTIVE VISUAL STAGE & ANALOGIES -->
+      <section class="card">
+        <div class="stage-toolbar">
+          <div class="analogy-buttons">
+            <span class="analogy-label">Analogy:</span>
+            <button data-analogy="blocks" class="analogy-btn active">🧱 Paint & Blocks</button>
+            <button data-analogy="tank" class="analogy-btn">🚰 Water Tank & Flow</button>
+            <button data-analogy="car" class="analogy-btn">🚗 Car Speed & Distance</button>
+          </div>
+
+          <button id="play-flow-btn" class="play-btn">
+            <span id="play-icon">▶</span>
+            <span id="play-label">Sweep Finish Flag</span>
+          </button>
+        </div>
+
+        <!-- COMPANION VISUALIZER FOR WATER TANK OR CAR ODOMETER -->
+        <div id="analogy-widget" class="analogy-widget hidden">
+          <div class="analogy-info">
+            <h3 id="analogy-title">🚰 Water Tank: Flow Speed → Total Water</h3>
+            <p id="analogy-desc">
+              The curve shows <strong>Water Flow Speed</strong> (Liters/min). Above zero = <strong>Faucet Filling</strong> (+). Below zero = <strong>Drain Emptying</strong> (−).
+            </p>
+            <div class="analogy-metrics">
+              <div class="metric-mini">
+                <span id="m1-label">Flow Right Now</span>
+                <strong id="m1-val" class="mono">+2.50 L/m</strong>
+              </div>
+              <div class="metric-mini">
+                <span id="m2-label">Water Added (+)</span>
+                <strong id="m2-val" class="mono" style="color: var(--emerald)">+6.00 L</strong>
+              </div>
+              <div class="metric-mini">
+                <span id="m3-label">Net Water Total</span>
+                <strong id="m3-val" class="mono" style="color: var(--primary)">+6.00 L</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="tank-box">
+            <canvas id="companion-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- MAIN INTERACTIVE CANVAS -->
+        <div class="canvas-container">
+          <canvas id="main-canvas"></canvas>
+
+          <!-- Top-Left Intuitive Mood Pill -->
+          <div class="canvas-pill-tl">
+            <span id="mood-emoji" style="font-size: 1.45rem;">🧱</span>
+            <div>
+              <div id="mood-title" style="font-size: 0.82rem; font-weight: 800; color: var(--emerald);">
+                Total Area = +6.00
+              </div>
+              <div id="mood-sub" style="font-size: 0.72rem; color: var(--text-soft);">
+                All blocks are above ground (+)
+              </div>
+            </div>
+          </div>
+
+          <!-- Hover Slice Tooltip -->
+          <div id="slice-tooltip" class="slice-tooltip hidden">
+            <div style="font-weight: 800; color: var(--amber); margin-bottom: 2px;">
+              Slice #<span id="tip-num">1</span>
+            </div>
+            <div class="mono" style="font-size: 0.73rem;">
+              Height (<span id="tip-h">3.00</span>) × Width (<span id="tip-w">0.50</span>) = <strong id="tip-area" style="color: var(--emerald);">+1.50</strong>
+            </div>
+          </div>
+
+          <!-- Bottom-Right Drag Tip -->
+          <div class="canvas-pill-br">
+            👆 Drag <strong>Start</strong> or <strong>Finish</strong> flags • Hover any slice to inspect!
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. LOWER SYNCHRONIZED CANVAS: RUNNING TOTAL TRACKER (ACCUMULATION F(x)) -->
+      <section id="tracker-section" class="card">
+        <div class="tracker-header">
+          <div class="tracker-title">
+            <span class="dot" style="background: var(--violet);"></span>
+            <span class="plain-text">Running Total Graph (How Your Total Grows From Start to Finish)</span>
+            <span class="jargon-text hidden mono" style="color: var(--violet);">Accumulation Function: F(x) = ∫ₐˣ f(t) dt</span>
+          </div>
+          <span style="font-size: 0.74rem; color: var(--text-soft);">
+            Going above zero = Total rises • Below zero = Total drops
+          </span>
+        </div>
+        <div class="canvas-container secondary">
+          <canvas id="tracker-canvas"></canvas>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- RIGHT SIDEBAR: PLAIN-ENGLISH TRANSLATOR & CONTROLS -->
+    <div class="col-stack">
+
+      <!-- 1. LIVE PLAIN-ENGLISH TRANSLATOR CARD -->
+      <section class="card translator-card">
+        <div class="section-label">
+          <span>💬 Plain-English Live Translator</span>
+          <span id="accuracy-pill" class="badge-pill">Exact Match!</span>
+        </div>
+
+        <div id="plain-translator-text" class="plain-story-box">
+          Between <strong>Start (0.0)</strong> and <strong>Finish (2.0)</strong>, 4 slices add up to a <strong>Total Area of 6.00</strong>. Notice how the blocky estimate (<strong>6.00</strong>) matches the exact curve (<strong>6.00</strong>)!
+        </div>
+
+        <div class="stats-grid-3 mono">
+          <div class="stat-tile">
+            <div class="lbl">
+              <span class="plain-text">Slice Width</span>
+              <span class="jargon-text hidden">Δx = (b−a)/n</span>
+            </div>
+            <div id="stat-width" class="val" style="color: var(--amber);">0.50</div>
+          </div>
+          <div class="stat-tile">
+            <div class="lbl">
+              <span class="plain-text">Block Sum</span>
+              <span class="jargon-text hidden">Riemann Σ</span>
+            </div>
+            <div id="stat-approx" class="val">6.00</div>
+          </div>
+          <div class="stat-tile highlight">
+            <div class="lbl">
+              <span class="plain-text">Total Area</span>
+              <span class="jargon-text hidden">∫ₐᵇ f(x) dx</span>
+            </div>
+            <div id="stat-exact" class="val" style="color: var(--emerald);">6.00</div>
+          </div>
+        </div>
+
+        <div class="signed-split-bar mono">
+          <span style="color: var(--emerald);">Above Ground (+): <strong id="stat-pos">+6.00</strong></span>
+          <span style="color: var(--coral);">Below Ground (−): <strong id="stat-neg">0.00</strong></span>
+        </div>
+
+        <!-- Calculus Notation Panel (Shown when Math Symbols: ON) -->
+        <div id="jargon-box" class="jargon-panel hidden mono">
+          <div style="font-weight: 800; margin-bottom: 4px; font-family: 'Plus Jakarta Sans', sans-serif;">
+            🎓 Official Calculus Formula:
+          </div>
+          <div>∫<sub id="j-a">0.0</sub><sup id="j-b">2.0</sup> (<span id="j-fn">3</span>) dx = <strong id="j-exact">6.000</strong></div>
+          <div style="font-size: 0.72rem; margin-top: 3px; opacity: 0.85;">
+            lim<sub>n→∞</sub> Σ f(xᵢ*)·Δx  (n = <span id="j-n">4</span> slices)
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. CHOOSE CURVE / SCENARIO SHAPE -->
+      <section class="card">
+        <div class="section-label">
+          <span>1. Pick a Curve Shape</span>
+        </div>
+
+        <div class="shape-grid">
+          <button data-fn="flat" class="shape-btn active">
+            <div class="title">📏 Flat Roof</div>
+            <div class="sub">Constant height (y = 3)</div>
+          </button>
+          <button data-fn="hill" class="shape-btn">
+            <div class="title">⛰️ Gentle Hill</div>
+            <div class="sub">Curved climb (0.25x² + 1)</div>
+          </button>
+          <button data-fn="wave" class="shape-btn">
+            <div class="title">🌊 Ocean Wave</div>
+            <div class="sub">Above & below (2 sin(0.8x))</div>
+          </button>
+          <button data-fn="ramp" class="shape-btn">
+            <div class="title">🚀 Speed Ramp</div>
+            <div class="sub">Steady rise (0.7x + 0.5)</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. DRAG FLAGS & SLICE THICKNESS CONTROLS -->
+      <section class="card">
+        <div class="section-label">
+          <span>2. Start, Finish & Slices</span>
+        </div>
+
+        <!-- Start Flag Slider -->
+        <div class="slider-block">
+          <div class="slider-top">
+            <span><span class="dot" style="background: #0284c7;"></span><span class="plain-text">Start Flag</span><span class="jargon-text hidden">Lower Bound (a)</span></span>
+            <span id="val-a" class="mono" style="color: var(--primary);">0.00</span>
+          </div>
+          <input id="slider-a" type="range" min="-4" max="4" step="0.1" value="0" />
+        </div>
+
+        <!-- Finish Flag Slider -->
+        <div class="slider-block">
+          <div class="slider-top">
+            <span><span class="dot" style="background: #7c3aed;"></span><span class="plain-text">Finish Flag</span><span class="jargon-text hidden">Upper Bound (b)</span></span>
+            <span id="val-b" class="mono" style="color: var(--violet);">2.00</span>
+          </div>
+          <input id="slider-b" type="range" min="-4" max="5" step="0.1" value="2" />
+        </div>
+
+        <!-- Number of Slices Slider -->
+        <div class="slider-block" style="padding-top: 10px; border-top: 1px solid var(--border);">
+          <div class="slider-top">
+            <span><span class="dot" style="background: #d97706;"></span><span class="plain-text">Number of Slices</span><span class="jargon-text hidden">Subdivisions (n)</span></span>
+            <span id="val-n" class="mono" style="color: var(--amber);">4 slices</span>
+          </div>
+          <input id="slider-n" type="range" min="1" max="100" step="1" value="4" />
+        </div>
+
+        <!-- Magic Smooth Fit Button -->
+        <button id="smooth-slices-btn" class="magic-btn">
+          <span>✨</span>
+          <span id="smooth-btn-text">Make Slices Super Thin (Smooth Fit!)</span>
+        </button>
+
+        <div class="quick-row">
+          <button data-n="4" class="quick-btn">4 blocks</button>
+          <button data-n="16" class="quick-btn">16 slices</button>
+          <button data-n="100" class="quick-btn">100 thin</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    /**
+     * BEGINNER'S INTEGRATION SIMULATOR
+     * Zero-dependency, 60fps interactive visual learning studio for Calculus Integration.
+     */
+    (function () {
+      // =========================================================================
+      // 1. CURVE LIBRARY (SAFE, SMOOTH & BEGINNER-FRIENDLY)
+      // =========================================================================
+      const CURVES = {
+        flat: {
+          label: '3',
+          fn: (x) => 3.0
+        },
+        hill: {
+          label: '0.25x² + 1',
+          fn: (x) => 0.25 * x * x + 1.0
+        },
+        wave: {
+          label: '2 sin(0.8x)',
+          fn: (x) => 2.0 * Math.sin(0.8 * x)
+        },
+        ramp: {
+          label: '0.7x + 0.5',
+          fn: (x) => 0.7 * x + 0.5
+        }
+      };
+
+      // =========================================================================
+      // 2. APPLICATION STATE
+      // =========================================================================
+      const state = {
+        darkMode: false,
+        showJargon: false,
+        activeTab: 'story', // 'story' | 'sandbox' | 'game'
+        storyStep: 1,
+        analogy: 'blocks', // 'blocks' | 'tank' | 'car'
+
+        curveKey: 'flat',
+        a: 0.0,
+        b: 2.0,
+        n: 4,
+
+        // Viewports
+        view: {
+          centerX: 1.0,
+          centerY: 1.5,
+          scaleX: 72,
+          scaleY: 52
+        },
+        trackerView: {
+          centerY: 2.0,
+          scaleY: 26
+        },
+
+        // Interaction & Animation state
+        dragging: null, // 'A' | 'B'
+        hoveredSlice: -1,
+        isSmoothing: false,
+        smoothStartN: 4,
+        smoothProgress: 0,
+        isPlayingFlow: false,
+        flowDir: 1,
+        animClock: 0,
+
+        // Mini-game state
+        gameLevel: 0,
+        gameScore: 0,
+        confetti: []
+      };
+
+      // =========================================================================
+      // 3. DOM ELEMENTS
+      // =========================================================================
+      const mainCanvas = document.getElementById('main-canvas');
+      const mainCtx = mainCanvas.getContext('2d');
+      const trackerCanvas = document.getElementById('tracker-canvas');
+      const trackerCtx = trackerCanvas.getContext('2d');
+      const companionCanvas = document.getElementById('companion-canvas');
+      const companionCtx = companionCanvas.getContext('2d');
+
+      const sliderA = document.getElementById('slider-a');
+      const sliderB = document.getElementById('slider-b');
+      const sliderN = document.getElementById('slider-n');
+
+      // =========================================================================
+      // 4. RESPONSIVE CANVAS RESIZING (HIGH-DPI CRISP RENDERING)
+      // =========================================================================
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        [mainCanvas, trackerCanvas, companionCanvas].forEach((canvas) => {
+          if (!canvas) return;
+          const rect = canvas.parentElement.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+            canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+          }
+        });
+      }
+      window.addEventListener('resize', resizeCanvases);
+
+      // =========================================================================
+      // 5. MATH ENGINE (MIDPOINT RIEMANN SUMS & COMPOSITE SIMPSON EXACT INTEGRAL)
+      // =========================================================================
+      function f(x) {
+        return CURVES[state.curveKey].fn(x);
+      }
+
+      function computeExactIntegral(a, b) {
+        if (Math.abs(b - a) < 1e-8) return 0;
+        const sign = b >= a ? 1 : -1;
+        const low = Math.min(a, b);
+        const high = Math.max(a, b);
+        const steps = 200;
+        const h = (high - low) / steps;
+
+        let sum = f(low) + f(high);
+        for (let i = 1; i < steps; i++) {
+          const x = low + i * h;
+          sum += (i % 2 === 0 ? 2 : 4) * f(x);
+        }
+        return sign * (sum * h) / 3;
+      }
+
+      function computeSignedSplit(a, b) {
+        if (Math.abs(b - a) < 1e-8) return { pos: 0, neg: 0, net: 0 };
+        const sign = b >= a ? 1 : -1;
+        const low = Math.min(a, b);
+        const high = Math.max(a, b);
+        const steps = 200;
+        const h = (high - low) / steps;
+
+        let pos = 0;
+        let neg = 0;
+        for (let i = 0; i < steps; i++) {
+          const mid = low + (i + 0.5) * h;
+          const y = f(mid);
+          if (y >= 0) pos += y * h;
+          else neg += y * h;
+        }
+        return {
+          pos: sign * pos,
+          neg: sign * neg,
+          net: sign * (pos + neg)
+        };
+      }
+
+      function computeSlices(a, b, n) {
+        const dx = (b - a) / n;
+        const slices = [];
+        let approxSum = 0;
+
+        for (let i = 0; i < n; i++) {
+          const x0 = a + i * dx;
+          const x1 = x0 + dx;
+          const xm = (x0 + x1) / 2;
+          const h = f(xm);
+          const area = h * dx;
+          approxSum += area;
+          slices.push({ index: i, x0, x1, xm, height: h, width: dx, area });
+        }
+        return { dx, slices, approxSum };
+      }
+
+      // =========================================================================
+      // 6. COORDINATE HELPERS & FRIENDLY GRID
+      // =========================================================================
+      function toScreen(wx, wy) {
+        const w = mainCanvas.clientWidth;
+        const h = mainCanvas.clientHeight;
+        return {
+          x: w / 2 + (wx - state.view.centerX) * state.view.scaleX,
+          y: h / 2 - (wy - state.view.centerY) * state.view.scaleY
+        };
+      }
+
+      function toWorld(sx, sy) {
+        const w = mainCanvas.clientWidth;
+        const h = mainCanvas.clientHeight;
+        return {
+          x: state.view.centerX + (sx - w / 2) / state.view.scaleX,
+          y: state.view.centerY - (sy - h / 2) / state.view.scaleY
+        };
+      }
+
+      function toTrackerScreen(wx, wy) {
+        const w = trackerCanvas.clientWidth;
+        const h = trackerCanvas.clientHeight;
+        return {
+          x: w / 2 + (wx - state.view.centerX) * state.view.scaleX,
+          y: h / 2 - (wy - state.trackerView.centerY) * state.trackerView.scaleY
+        };
+      }
+
+      function drawCleanGrid(ctx, w, h, centerX, centerY, scaleX, scaleY, yAxisLabel) {
+        const isDark = state.darkMode;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.fillStyle = isDark ? '#0d1526' : '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+
+        const minX = centerX - (w / 2) / scaleX;
+        const maxX = centerX + (w / 2) / scaleX;
+        const minY = centerY - (h / 2) / scaleY;
+        const maxY = centerY + (h / 2) / scaleY;
+
+        const originX = w / 2 - centerX * scaleX;
+        const originY = h / 2 + centerY * scaleY;
+
+        ctx.font = '600 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+
+        // Vertical integer lines
+        for (let gx = Math.floor(minX); gx <= Math.ceil(maxX); gx++) {
+          const sx = w / 2 + (gx - centerX) * scaleX;
+          const isZero = gx === 0;
+          ctx.strokeStyle = isZero
+            ? (isDark ? 'rgba(148, 163, 184, 0.55)' : 'rgba(100, 116, 139, 0.55)')
+            : (isDark ? 'rgba(38, 52, 80, 0.5)' : 'rgba(226, 232, 240, 0.92)');
+          ctx.lineWidth = isZero ? 1.8 : 1;
+          ctx.beginPath();
+          ctx.moveTo(sx, 0);
+          ctx.lineTo(sx, h);
+          ctx.stroke();
+
+          if (!isZero) {
+            ctx.fillStyle = isDark ? '#64748b' : '#94a3b8';
+            const ly = Math.min(Math.max(originY + 15, 16), h - 6);
+            ctx.fillText(gx.toString(), sx, ly);
+          }
+        }
+
+        // Horizontal integer lines
+        ctx.textAlign = 'right';
+        for (let gy = Math.floor(minY); gy <= Math.ceil(maxY); gy++) {
+          const sy = h / 2 - (gy - centerY) * scaleY;
+          const isZero = gy === 0;
+          ctx.strokeStyle = isZero
+            ? (isDark ? 'rgba(148, 163, 184, 0.65)' : 'rgba(100, 116, 139, 0.65)')
+            : (isDark ? 'rgba(38, 52, 80, 0.5)' : 'rgba(226, 232, 240, 0.92)');
+          ctx.lineWidth = isZero ? 2 : 1;
+          ctx.beginPath();
+          ctx.moveTo(0, sy);
+          ctx.lineTo(w, sy);
+          ctx.stroke();
+
+          if (!isZero) {
+            ctx.fillStyle = isDark ? '#64748b' : '#94a3b8';
+            const lx = Math.min(Math.max(originX - 7, 26), w - 6);
+            ctx.fillText(gy.toString(), lx, sy + 4);
+          }
+        }
+
+        // Axis Title
+        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+        ctx.font = '800 11px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(yAxisLabel, Math.min(Math.max(originX + 8, 10), w - 110), 16);
+      }
+
+      // =========================================================================
+      // 7. MAIN CANVAS RENDERING
+      // =========================================================================
+      function renderMainCanvas() {
+        const w = mainCanvas.clientWidth;
+        const h = mainCanvas.clientHeight;
+        if (!w || !h) return;
+
+        const yName = state.analogy === 'tank'
+          ? 'Flow (L/min)'
+          : state.analogy === 'car'
+            ? 'Speed (km/h)'
+            : 'Height';
+
+        drawCleanGrid(mainCtx, w, h, state.view.centerX, state.view.centerY, state.view.scaleX, state.view.scaleY, yName);
+
+        const zeroY = toScreen(0, 0).y;
+        const a = state.a;
+        const b = state.b;
+        const low = Math.min(a, b);
+        const high = Math.max(a, b);
+
+        // 1. Subtle exact smooth fill behind slices so learners see the true target shape
+        if (Math.abs(b - a) > 0.01) {
+          const sxStart = Math.max(0, Math.floor(toScreen(low, 0).x));
+          const sxEnd = Math.min(w, Math.ceil(toScreen(high, 0).x));
+          for (let sx = sxStart; sx <= sxEnd; sx++) {
+            const wx = toWorld(sx, 0).x;
+            const wy = f(wx);
+            const sy = toScreen(wx, wy).y;
+
+            if (state.analogy === 'tank') {
+              mainCtx.fillStyle = wy >= 0 ? 'rgba(2, 132, 199, 0.14)' : 'rgba(245, 158, 11, 0.16)';
+            } else {
+              mainCtx.fillStyle = wy >= 0 ? 'rgba(16, 185, 129, 0.13)' : 'rgba(244, 63, 94, 0.15)';
+            }
+            mainCtx.fillRect(sx, Math.min(zeroY, sy), 1.5, Math.abs(zeroY - sy));
+          }
+        }
+
+        // 2. Render Vertical Rectangular Slices
+        const { slices } = computeSlices(a, b, state.n);
+        const showOutlines = state.n <= 65;
+
+        slices.forEach((sl) => {
+          const leftPx = toScreen(sl.x0, 0).x;
+          const rightPx = toScreen(sl.x1, 0).x;
+          const rx = Math.min(leftPx, rightPx);
+          const rw = Math.abs(rightPx - leftPx);
+          if (rw < 0.3) return;
+
+          const topY = toScreen(sl.xm, sl.height).y;
+          const ry = Math.min(zeroY, topY);
+          const rh = Math.abs(zeroY - topY);
+
+          const isHovered = sl.index === state.hoveredSlice;
+          const isPositive = sl.area >= 0;
+
+          mainCtx.save();
+          if (isHovered) {
+            mainCtx.fillStyle = 'rgba(245, 158, 11, 0.45)';
+          } else if (state.analogy === 'tank') {
+            mainCtx.fillStyle = isPositive ? 'rgba(2, 132, 199, 0.28)' : 'rgba(245, 158, 11, 0.30)';
+          } else {
+            mainCtx.fillStyle = isPositive ? 'rgba(16, 185, 129, 0.28)' : 'rgba(244, 63, 94, 0.28)';
+          }
+          mainCtx.fillRect(rx, ry, rw, rh);
+
+          if (showOutlines || isHovered) {
+            mainCtx.strokeStyle = isHovered
+              ? '#d97706'
+              : state.analogy === 'tank'
+                ? (isPositive ? 'rgba(2, 132, 199, 0.7)' : 'rgba(217, 119, 6, 0.75)')
+                : (isPositive ? 'rgba(5, 150, 105, 0.7)' : 'rgba(225, 29, 72, 0.7)');
+            mainCtx.lineWidth = isHovered ? 2.2 : 1.1;
+            mainCtx.strokeRect(rx, ry, rw, rh);
+          }
+
+          // Center height dot when slices are wide
+          if (state.n <= 24) {
+            const midPx = toScreen(sl.xm, 0).x;
+            mainCtx.fillStyle = isHovered ? '#d97706' : (state.darkMode ? '#f8fafc' : '#0f172a');
+            mainCtx.beginPath();
+            mainCtx.arc(midPx, topY, isHovered ? 4.5 : 2.8, 0, Math.PI * 2);
+            mainCtx.fill();
+          }
+          mainCtx.restore();
+        });
+
+        // 3. Draw Smooth Curve Line
+        mainCtx.save();
+        mainCtx.strokeStyle = state.analogy === 'tank' ? '#0284c7' : '#059669';
+        mainCtx.lineWidth = 4;
+        mainCtx.lineCap = 'round';
+        mainCtx.beginPath();
+        for (let sx = 0; sx <= w; sx += 2) {
+          const wx = toWorld(sx, 0).x;
+          const sy = toScreen(wx, f(wx)).y;
+          if (sx === 0) mainCtx.moveTo(sx, sy);
+          else mainCtx.lineTo(sx, sy);
+        }
+        mainCtx.stroke();
+        mainCtx.restore();
+
+        // 4. Draw Draggable Start & Finish Flags
+        drawFlagHandle(mainCtx, a, '#0284c7', `Start (${a.toFixed(1)})`, h, false);
+        drawFlagHandle(mainCtx, b, '#7c3aed', `Finish (${b.toFixed(1)})`, h, true);
+
+        // 5. Render Confetti
+        for (let i = state.confetti.length - 1; i >= 0; i--) {
+          const c = state.confetti[i];
+          mainCtx.save();
+          mainCtx.globalAlpha = Math.max(0, c.life);
+          mainCtx.fillStyle = c.color;
+          mainCtx.fillRect(c.x, c.y, c.size, c.size);
+          mainCtx.restore();
+        }
+      }
+
+      function drawFlagHandle(ctx, wx, color, text, canvasH, isFinish) {
+        const sx = toScreen(wx, 0).x;
+        const wy = f(wx);
+        const sy = toScreen(wx, wy).y;
+        const axisY = Math.min(Math.max(toScreen(0, 0).y, 28), canvasH - 28);
+
+        ctx.save();
+        // Vertical flagpole line
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(sx, 14);
+        ctx.lineTo(sx, canvasH - 14);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Friendly rounded pill handle on ground line
+        const pillW = 84;
+        ctx.fillStyle = color;
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.22)';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.roundRect(sx - pillW / 2, axisY - 13, pillW, 26, 13);
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 11px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(text, sx, axisY + 4);
+
+        // Character / Car / Dot riding on the curve at Finish Flag
+        if (isFinish && state.analogy === 'car') {
+          drawMiniCar(ctx, sx, sy - 10);
+        } else {
+          ctx.fillStyle = color;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 7.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawMiniCar(ctx, cx, cy) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.fillStyle = '#7c3aed';
+        ctx.beginPath();
+        ctx.roundRect(-18, -7, 36, 12, 5);
+        ctx.fill();
+        ctx.fillStyle = '#ede9fe';
+        ctx.beginPath();
+        ctx.roundRect(-9, -14, 18, 8, 4);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(-10, 6, 4.5, 0, Math.PI * 2);
+        ctx.arc(10, 6, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 8. LOWER CANVAS: RUNNING TOTAL TRACKER (ACCUMULATION F(x))
+      // =========================================================================
+      function renderTrackerCanvas() {
+        const w = trackerCanvas.clientWidth;
+        const h = trackerCanvas.clientHeight;
+        if (!w || !h) return;
+
+        const label = state.showJargon ? 'F(x)' : 'Running Total';
+        drawCleanGrid(trackerCtx, w, h, state.view.centerX, state.trackerView.centerY, state.view.scaleX, state.trackerView.scaleY, label);
+
+        const a = state.a;
+        const b = state.b;
+
+        // Plot Running Total curve F(x) = ∫_a^x f(t) dt
+        trackerCtx.save();
+        trackerCtx.strokeStyle = '#7c3aed';
+        trackerCtx.lineWidth = 3.5;
+        trackerCtx.beginPath();
+        for (let sx = 0; sx <= w; sx += 4) {
+          const wx = toWorld(sx, 0).x;
+          const totalAtX = computeExactIntegral(a, wx);
+          const sy = toTrackerScreen(wx, totalAtX).y;
+          if (sx === 0) trackerCtx.moveTo(sx, sy);
+          else trackerCtx.lineTo(sx, sy);
+        }
+        trackerCtx.stroke();
+        trackerCtx.restore();
+
+        // Start Anchor F(a) = 0
+        const pStart = toTrackerScreen(a, 0);
+        trackerCtx.save();
+        trackerCtx.fillStyle = '#0284c7';
+        trackerCtx.strokeStyle = '#ffffff';
+        trackerCtx.lineWidth = 2.5;
+        trackerCtx.beginPath();
+        trackerCtx.arc(pStart.x, pStart.y, 6, 0, Math.PI * 2);
+        trackerCtx.fill();
+        trackerCtx.stroke();
+        trackerCtx.restore();
+
+        // Finish Total Dot F(b)
+        const totalB = computeExactIntegral(a, b);
+        const pEnd = toTrackerScreen(b, totalB);
+        const zeroY = toTrackerScreen(b, 0).y;
+
+        trackerCtx.save();
+        trackerCtx.strokeStyle = totalB >= 0 ? '#10b981' : '#f43f5e';
+        trackerCtx.lineWidth = 3;
+        trackerCtx.beginPath();
+        trackerCtx.moveTo(pEnd.x, zeroY);
+        trackerCtx.lineTo(pEnd.x, pEnd.y);
+        trackerCtx.stroke();
+
+        trackerCtx.fillStyle = '#7c3aed';
+        trackerCtx.strokeStyle = '#ffffff';
+        trackerCtx.lineWidth = 2.5;
+        trackerCtx.beginPath();
+        trackerCtx.arc(pEnd.x, pEnd.y, 7.5, 0, Math.PI * 2);
+        trackerCtx.fill();
+        trackerCtx.stroke();
+
+        trackerCtx.fillStyle = state.darkMode ? '#f8fafc' : '#0f172a';
+        trackerCtx.font = '800 11px "JetBrains Mono", monospace';
+        trackerCtx.textAlign = 'left';
+        trackerCtx.fillText(`Total = ${totalB.toFixed(2)}`, pEnd.x + 10, pEnd.y - 6);
+        trackerCtx.restore();
+      }
+
+      // =========================================================================
+      // 9. COMPANION CANVAS: WATER TANK OR CAR ODOMETER
+      // =========================================================================
+      function renderCompanionCanvas() {
+        if (state.analogy === 'blocks') return;
+        const w = companionCanvas.clientWidth;
+        const h = companionCanvas.clientHeight;
+        if (!w || !h) return;
+
+        companionCtx.clearRect(0, 0, w, h);
+        companionCtx.fillStyle = state.darkMode ? '#0d1526' : '#f8fafc';
+        companionCtx.fillRect(0, 0, w, h);
+
+        const netTotal = computeExactIntegral(state.a, state.b);
+        const currentRate = f(state.b);
+
+        if (state.analogy === 'tank') {
+          // Transparent Water Tank (0 to 20 Liters capacity)
+          const tankW = 84;
+          const tankH = 84;
+          const tx = (w - tankW) / 2;
+          const ty = 22;
+          const liters = Math.max(0, Math.min(20, netTotal));
+          const fillPct = liters / 20;
+          const waterH = tankH * fillPct;
+          const waterTop = ty + tankH - waterH;
+
+          if (waterH > 1) {
+            companionCtx.save();
+            companionCtx.beginPath();
+            companionCtx.roundRect(tx, ty, tankW, tankH, 8);
+            companionCtx.clip();
+
+            companionCtx.fillStyle = 'rgba(2, 132, 199, 0.75)';
+            companionCtx.beginPath();
+            companionCtx.moveTo(tx, ty + tankH);
+            for (let wx = 0; wx <= tankW; wx += 4) {
+              const wave = Math.sin(wx * 0.15 + state.animClock * 6) * (Math.abs(currentRate) > 0.05 ? 2.5 : 0.6);
+              companionCtx.lineTo(tx + wx, waterTop + wave);
+            }
+            companionCtx.lineTo(tx + tankW, ty + tankH);
+            companionCtx.closePath();
+            companionCtx.fill();
+            companionCtx.restore();
+          }
+
+          // Tank Glass Border
+          companionCtx.strokeStyle = '#64748b';
+          companionCtx.lineWidth = 2.5;
+          companionCtx.beginPath();
+          companionCtx.roundRect(tx, ty, tankW, tankH, 8);
+          companionCtx.stroke();
+
+          // Top Faucet Stream (when flow > 0)
+          companionCtx.fillStyle = '#475569';
+          companionCtx.fillRect(tx + 14, 2, 12, 20);
+          if (currentRate > 0.05) {
+            const streamW = Math.min(9, Math.max(3, currentRate * 2.5));
+            companionCtx.fillStyle = '#38bdf8';
+            companionCtx.fillRect(tx + 20 - streamW / 2, 22, streamW, Math.max(4, waterTop - 22));
+          }
+
+          // Bottom Drain Stream (when flow < 0)
+          companionCtx.fillStyle = '#475569';
+          companionCtx.fillRect(tx + tankW - 24, ty + tankH, 10, 18);
+          if (currentRate < -0.05 && liters > 0.1) {
+            const drainW = Math.min(8, Math.max(3, Math.abs(currentRate) * 2.5));
+            companionCtx.fillStyle = '#f59e0b';
+            companionCtx.fillRect(tx + tankW - 19 - drainW / 2, ty + tankH, drainW, 20);
+          }
+
+          companionCtx.fillStyle = state.darkMode ? '#ffffff' : '#0f172a';
+          companionCtx.font = '800 12px "JetBrains Mono", monospace';
+          companionCtx.textAlign = 'center';
+          companionCtx.fillText(`${liters.toFixed(1)} L`, tx + tankW / 2, ty + tankH / 2 + 4);
+        } else if (state.analogy === 'car') {
+          // Digital Car Odometer Display
+          const dist = Math.max(0, netTotal * 10);
+          companionCtx.fillStyle = '#0f172a';
+          companionCtx.beginPath();
+          companionCtx.roundRect(16, 20, w - 32, h - 40, 12);
+          companionCtx.fill();
+
+          companionCtx.fillStyle = '#38bdf8';
+          companionCtx.font = '800 10px "Plus Jakarta Sans", sans-serif';
+          companionCtx.textAlign = 'center';
+          companionCtx.fillText('TOTAL DISTANCE DRIVEN', w / 2, 44);
+
+          companionCtx.fillStyle = '#34d399';
+          companionCtx.font = '800 22px "JetBrains Mono", monospace';
+          companionCtx.fillText(`${dist.toFixed(1)} km`, w / 2, 74);
+
+          companionCtx.fillStyle = '#94a3b8';
+          companionCtx.font = '600 10px "Plus Jakarta Sans", sans-serif';
+          companionCtx.fillText('Speed × Time = Area', w / 2, 95);
+        }
+      }
+
+      // =========================================================================
+      // 10. LIVE PLAIN-ENGLISH TRANSLATOR & UI READOUTS
+      // =========================================================================
+      function updateUI() {
+        sliderA.value = state.a;
+        sliderB.value = state.b;
+        sliderN.value = state.n;
+
+        document.getElementById('val-a').textContent = state.a.toFixed(2);
+        document.getElementById('val-b').textContent = state.b.toFixed(2);
+        document.getElementById('val-n').textContent = state.n === 1 ? '1 slice' : `${state.n} slices`;
+
+        const exact = computeExactIntegral(state.a, state.b);
+        const { dx, slices, approxSum } = computeSlices(state.a, state.b, state.n);
+        const split = computeSignedSplit(state.a, state.b);
+
+        document.getElementById('stat-width').textContent = Math.abs(dx).toFixed(2);
+        document.getElementById('stat-approx').textContent = approxSum.toFixed(2);
+        document.getElementById('stat-exact').textContent = exact.toFixed(2);
+        document.getElementById('stat-pos').textContent = `+${Math.max(0, split.pos).toFixed(2)}`;
+        document.getElementById('stat-neg').textContent = split.neg.toFixed(2);
+
+        // Accuracy Pill
+        const diff = Math.abs(approxSum - exact);
+        const accPill = document.getElementById('accuracy-pill');
+        if (diff < 0.03) {
+          accPill.textContent = '✨ Exact Match!';
+          accPill.style.background = 'var(--emerald-soft)';
+          accPill.style.color = 'var(--emerald)';
+        } else {
+          accPill.textContent = `Gap: ${diff.toFixed(2)}`;
+          accPill.style.background = 'var(--amber-soft)';
+          accPill.style.color = 'var(--amber)';
+        }
+
+        // Plain-English Translator Paragraph
+        const translator = document.getElementById('plain-translator-text');
+        const unitWord = state.analogy === 'tank' ? 'Liters of Water' : state.analogy === 'car' ? 'Distance Units' : 'Total Area';
+        translator.innerHTML = `Between <strong>Start (${state.a.toFixed(1)})</strong> and <strong>Finish (${state.b.toFixed(1)})</strong>, <strong>${state.n} ${state.n === 1 ? 'slice' : 'slices'}</strong> add up to a <strong>${unitWord} of ${exact.toFixed(2)}</strong>. Notice how the blocky estimate (<strong>${approxSum.toFixed(2)}</strong>) ${diff < 0.03 ? 'matches the smooth curve almost perfectly!' : 'gets closer to the smooth curve as slices get thinner!'}`;
+
+        // Canvas Top-Left Mood Pill
+        const moodEmoji = document.getElementById('mood-emoji');
+        const moodTitle = document.getElementById('mood-title');
+        const moodSub = document.getElementById('mood-sub');
+
+        if (state.analogy === 'tank') {
+          const liters = Math.max(0, exact);
+          moodEmoji.textContent = '🚰';
+          moodTitle.textContent = `Tank Water = ${liters.toFixed(2)} L`;
+          moodTitle.style.color = 'var(--primary)';
+          moodSub.textContent = f(state.b) >= 0 ? 'Faucet is filling the tank (+)' : 'Drain is emptying water (−)';
+        } else if (state.analogy === 'car') {
+          moodEmoji.textContent = '🚗';
+          moodTitle.textContent = `Distance = ${(Math.max(0, exact) * 10).toFixed(1)} km`;
+          moodTitle.style.color = 'var(--violet)';
+          moodSub.textContent = 'Shaded area under speed curve = distance';
+        } else {
+          moodEmoji.textContent = exact >= 0 ? '🟩' : '🟥';
+          moodTitle.textContent = `Total Area = ${exact >= 0 ? '+' : ''}${exact.toFixed(2)}`;
+          moodTitle.style.color = exact >= 0 ? 'var(--emerald)' : 'var(--coral)';
+          moodSub.textContent = split.neg < -0.05
+            ? 'Green (+) and Red (−) blocks combine!'
+            : 'All blocks sit above the ground line (+)';
+        }
+
+        // Jargon Box Values
+        document.getElementById('j-a').textContent = state.a.toFixed(1);
+        document.getElementById('j-b').textContent = state.b.toFixed(1);
+        document.getElementById('j-fn').textContent = CURVES[state.curveKey].label;
+        document.getElementById('j-exact').textContent = exact.toFixed(3);
+        document.getElementById('j-n').textContent = state.n;
+
+        // Analogy Companion Metrics
+        if (state.analogy === 'tank') {
+          const rate = f(state.b);
+          document.getElementById('m1-val').textContent = `${rate >= 0 ? '+' : ''}${rate.toFixed(2)} L/m`;
+          document.getElementById('m2-val').textContent = `+${Math.max(0, split.pos).toFixed(2)} L`;
+          document.getElementById('m3-val').textContent = `${Math.max(0, exact).toFixed(2)} L`;
+        } else if (state.analogy === 'car') {
+          const speed = Math.max(0, f(state.b) * 20);
+          const dist = Math.max(0, exact * 10);
+          document.getElementById('m1-val').textContent = `${speed.toFixed(0)} km/h`;
+          document.getElementById('m2-val').textContent = `${Math.max(0, state.b - state.a).toFixed(1)} hrs`;
+          document.getElementById('m3-val').textContent = `${dist.toFixed(1)} km`;
+        }
+
+        // Hover Tooltip
+        const tip = document.getElementById('slice-tooltip');
+        if (state.hoveredSlice >= 0 && state.hoveredSlice < slices.length) {
+          const sl = slices[state.hoveredSlice];
+          tip.classList.remove('hidden');
+          document.getElementById('tip-num').textContent = sl.index + 1;
+          document.getElementById('tip-h').textContent = sl.height.toFixed(2);
+          document.getElementById('tip-w').textContent = sl.width.toFixed(2);
+          const areaEl = document.getElementById('tip-area');
+          areaEl.textContent = `${sl.area >= 0 ? '+' : ''}${sl.area.toFixed(2)}`;
+          areaEl.style.color = sl.area >= 0 ? 'var(--emerald)' : 'var(--coral)';
+        } else {
+          tip.classList.add('hidden');
+        }
+      }
+
+      // =========================================================================
+      // 11. DIRECT CANVAS DRAGGING & SLICE HOVER INSPECTION
+      // =========================================================================
+      function getPointerPos(canvas, evt) {
+        const rect = canvas.getBoundingClientRect();
+        const cx = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const cy = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return { x: cx - rect.left, y: cy - rect.top };
+      }
+
+      mainCanvas.addEventListener('mousedown', startDrag);
+      mainCanvas.addEventListener('touchstart', startDrag, { passive: false });
+
+      function startDrag(evt) {
+        evt.preventDefault();
+        state.isPlayingFlow = false;
+        updatePlayButton();
+        const pos = getPointerPos(mainCanvas, evt);
+        const sxA = toScreen(state.a, 0).x;
+        const sxB = toScreen(state.b, 0).x;
+
+        const dA = Math.abs(pos.x - sxA);
+        const dB = Math.abs(pos.x - sxB);
+
+        if (dA < 26 && dA <= dB) {
+          state.dragging = 'A';
+          mainCanvas.style.cursor = 'ew-resize';
+        } else if (dB < 26) {
+          state.dragging = 'B';
+          mainCanvas.style.cursor = 'ew-resize';
+        } else {
+          // Clicking closer to Finish moves Finish flag smoothly
+          const wx = toWorld(pos.x, pos.y).x;
+          state.dragging = dB <= dA ? 'B' : 'A';
+          if (state.dragging === 'B') state.b = Math.max(-4, Math.min(5, wx));
+          else state.a = Math.max(-4, Math.min(4, wx));
+        }
+      }
+
+      window.addEventListener('mousemove', moveDrag);
+      window.addEventListener('touchmove', moveDrag, { passive: false });
+
+      function moveDrag(evt) {
+        const pos = getPointerPos(mainCanvas, evt);
+        const wx = toWorld(pos.x, pos.y).x;
+
+        if (!state.dragging) {
+          const sxA = toScreen(state.a, 0).x;
+          const sxB = toScreen(state.b, 0).x;
+          if (Math.abs(pos.x - sxA) < 20 || Math.abs(pos.x - sxB) < 20) {
+            mainCanvas.style.cursor = 'ew-resize';
+          } else {
+            mainCanvas.style.cursor = 'crosshair';
+          }
+
+          // Check slice hover
+          const low = Math.min(state.a, state.b);
+          const high = Math.max(state.a, state.b);
+          if (wx >= low && wx <= high && Math.abs(state.b - state.a) > 0.02) {
+            const dx = (state.b - state.a) / state.n;
+            const idx = Math.floor((wx - state.a) / dx);
+            state.hoveredSlice = idx >= 0 && idx < state.n ? idx : -1;
+          } else {
+            state.hoveredSlice = -1;
+          }
+          return;
+        }
+
+        evt.preventDefault();
+        if (state.dragging === 'A') {
+          state.a = Math.max(-4, Math.min(4, Math.round(wx * 20) / 20));
+        } else if (state.dragging === 'B') {
+          state.b = Math.max(-4, Math.min(5, Math.round(wx * 20) / 20));
+        }
+      }
+
+      window.addEventListener('mouseup', () => {
+        state.dragging = null;
+        mainCanvas.style.cursor = 'crosshair';
+      });
+      window.addEventListener('touchend', () => {
+        state.dragging = null;
+      });
+      mainCanvas.addEventListener('mouseleave', () => {
+        state.hoveredSlice = -1;
+      });
+
+      // =========================================================================
+      // 12. 4-STEP GUIDED STORY LOGIC
+      // =========================================================================
+      const STORY_STEPS = {
+        1: {
+          title: 'Step 1: Area = Just Adding Rectangles (The Easy Part!)',
+          desc: 'Start with a flat roof at <strong>Height = 3</strong>. Drag the purple <strong>Finish Flag</strong> left or right. Finding the shaded area is just elementary school math: <strong>Height × Width</strong>!',
+          curve: 'flat',
+          a: 0,
+          b: 2,
+          n: 4,
+          analogy: 'blocks',
+          showTracker: false
+        },
+        2: {
+          title: 'Step 2: What If the Top Is Curved? (The Slice Trick)',
+          desc: 'A curvy hill isn\'t one big rectangle—so we slice it into vertical blocks! Drag the <strong>Number of Slices</strong> slider or click <strong>"Make Slices Super Thin"</strong> to watch stair-steps smoothly hug the curve!',
+          curve: 'hill',
+          a: 0,
+          b: 3.2,
+          n: 4,
+          analogy: 'blocks',
+          showTracker: false
+        },
+        3: {
+          title: 'Step 3: Above vs. Below Ground (Adding & Subtracting)',
+          desc: 'Waves dip below the ground line! Green blocks above ground <strong>ADD (+)</strong> to your total, while coral blocks below ground <strong>SUBTRACT (−)</strong>. Drag Finish across the wave to watch them balance out!',
+          curve: 'wave',
+          a: 0,
+          b: 4.8,
+          n: 16,
+          analogy: 'blocks',
+          showTracker: false
+        },
+        4: {
+          title: 'Step 4: The Running Total Map (Watching Your Total Grow)',
+          desc: 'Look at the purple <strong>Running Total Graph</strong> below! As you sweep the Finish Flag across the wave, it plots your cumulative total—rising when above zero and dropping when below zero!',
+          curve: 'wave',
+          a: 0,
+          b: 3.0,
+          n: 40,
+          analogy: 'blocks',
+          showTracker: true
+        }
+      };
+
+      function setStoryStep(step) {
+        state.storyStep = step;
+        const info = STORY_STEPS[step];
+        document.getElementById('story-title').innerHTML = info.title;
+        document.getElementById('story-desc').innerHTML = info.desc;
+
+        document.querySelectorAll('.step-pill').forEach((p) => {
+          p.classList.toggle('active', parseInt(p.getAttribute('data-step'), 10) === step);
+        });
+
+        document.getElementById('prev-step').disabled = step === 1;
+        document.getElementById('next-step').textContent = step === 4 ? 'Try Mini-Game →' : 'Next Step →';
+
+        selectCurve(info.curve);
+        state.a = info.a;
+        state.b = info.b;
+        state.n = info.n;
+        setAnalogy(info.analogy);
+
+        document.getElementById('tracker-section').classList.toggle('hidden', !info.showTracker && state.activeTab === 'story');
+        setTimeout(resizeCanvases, 15);
+      }
+
+      document.querySelectorAll('.step-pill').forEach((btn) => {
+        btn.addEventListener('click', () => setStoryStep(parseInt(btn.getAttribute('data-step'), 10)));
+      });
+      document.getElementById('prev-step').addEventListener('click', () => {
+        if (state.storyStep > 1) setStoryStep(state.storyStep - 1);
+      });
+      document.getElementById('next-step').addEventListener('click', () => {
+        if (state.storyStep < 4) setStoryStep(state.storyStep + 1);
+        else switchTab('game');
+      });
+
+      // =========================================================================
+      // 13. TABS, ANALOGIES & CONTROLS
+      // =========================================================================
+      function switchTab(tab) {
+        state.activeTab = tab;
+        document.getElementById('tab-story').classList.toggle('active', tab === 'story');
+        document.getElementById('tab-sandbox').classList.toggle('active', tab === 'sandbox');
+        document.getElementById('tab-game').classList.toggle('active', tab === 'game');
+
+        document.getElementById('story-section').classList.toggle('hidden', tab !== 'story');
+        document.getElementById('game-section').classList.toggle('hidden', tab !== 'game');
+        document.getElementById('tracker-section').classList.toggle('hidden', tab === 'story' && state.storyStep < 4);
+
+        if (tab === 'story') setStoryStep(state.storyStep);
+        if (tab === 'game') loadGameLevel(state.gameLevel);
+        setTimeout(resizeCanvases, 15);
+      }
+
+      document.getElementById('tab-story').addEventListener('click', () => switchTab('story'));
+      document.getElementById('tab-sandbox').addEventListener('click', () => switchTab('sandbox'));
+      document.getElementById('tab-game').addEventListener('click', () => switchTab('game'));
+
+      function selectCurve(key) {
+        state.curveKey = key;
+        document.querySelectorAll('.shape-btn').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-fn') === key);
+        });
+      }
+
+      document.querySelectorAll('.shape-btn').forEach((btn) => {
+        btn.addEventListener('click', () => selectCurve(btn.getAttribute('data-fn')));
+      });
+
+      function setAnalogy(analogy) {
+        state.analogy = analogy;
+        document.querySelectorAll('.analogy-btn').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-analogy') === analogy);
+        });
+
+        const widget = document.getElementById('analogy-widget');
+        widget.classList.toggle('hidden', analogy === 'blocks');
+
+        if (analogy === 'tank') {
+          document.getElementById('analogy-title').textContent = '🚰 Water Tank: Flow Speed → Total Water';
+          document.getElementById('analogy-desc').innerHTML = 'The curve shows <strong>Water Flow Speed</strong> (Liters/min). Above zero = <strong>Faucet Filling</strong> (+). Below zero = <strong>Drain Emptying</strong> (−).';
+          document.getElementById('m1-label').textContent = 'Flow Right Now';
+          document.getElementById('m2-label').textContent = 'Water Poured In';
+          document.getElementById('m3-label').textContent = 'Tank Water Total';
+        } else if (analogy === 'car') {
+          document.getElementById('analogy-title').textContent = '🚗 Car Trip: Speedometer → Total Distance Driven';
+          document.getElementById('analogy-desc').innerHTML = 'The curve shows your <strong>Car Speed</strong> over time. Shaded area underneath equals <strong>Speed × Time = Distance Traveled</strong>!';
+          document.getElementById('m1-label').textContent = 'Current Speed';
+          document.getElementById('m2-label').textContent = 'Drive Duration';
+          document.getElementById('m3-label').textContent = 'Odometer Total';
+        }
+        setTimeout(resizeCanvases, 15);
+      }
+
+      document.querySelectorAll('.analogy-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setAnalogy(btn.getAttribute('data-analogy')));
+      });
+
+      // Sliders & Buttons
+      sliderA.addEventListener('input', (e) => { state.a = parseFloat(e.target.value); });
+      sliderB.addEventListener('input', (e) => { state.b = parseFloat(e.target.value); });
+      sliderN.addEventListener('input', (e) => { state.isSmoothing = false; state.n = parseInt(e.target.value, 10); });
+
+      document.querySelectorAll('.quick-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.isSmoothing = false;
+          state.n = parseInt(btn.getAttribute('data-n'), 10);
+        });
+      });
+
+      document.getElementById('smooth-slices-btn').addEventListener('click', () => {
+        if (state.n >= 95) state.n = 4;
+        state.smoothStartN = state.n;
+        state.smoothProgress = 0;
+        state.isSmoothing = true;
+      });
+
+      function updatePlayButton() {
+        document.getElementById('play-icon').textContent = state.isPlayingFlow ? '⏸' : '▶';
+        document.getElementById('play-label').textContent = state.isPlayingFlow ? 'Pause Sweep' : 'Sweep Finish Flag';
+      }
+
+      document.getElementById('play-flow-btn').addEventListener('click', () => {
+        state.isPlayingFlow = !state.isPlayingFlow;
+        updatePlayButton();
+      });
+
+      // Math Symbols Toggle
+      document.getElementById('jargon-toggle').addEventListener('click', () => {
+        state.showJargon = !state.showJargon;
+        const btn = document.getElementById('jargon-toggle');
+        btn.classList.toggle('active-jargon', state.showJargon);
+        document.getElementById('jargon-btn-text').textContent = state.showJargon
+          ? 'Math Symbols: ON (Calculus)'
+          : 'Math Symbols: OFF (Plain English)';
+
+        document.getElementById('jargon-box').classList.toggle('hidden', !state.showJargon);
+        document.querySelectorAll('.plain-text').forEach((el) => el.classList.toggle('hidden', state.showJargon));
+        document.querySelectorAll('.jargon-text').forEach((el) => el.classList.toggle('hidden', !state.showJargon));
+      });
+
+      // Theme Toggle
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        document.documentElement.classList.toggle('dark', state.darkMode);
+        document.getElementById('theme-icon').textContent = state.darkMode ? '☀️' : '🌙';
+      });
+
+      // =========================================================================
+      // 14. 3-LEVEL BEGINNER MINI-GAME ("TARGET CHALLENGE")
+      // =========================================================================
+      const GAME_LEVELS = [
+        {
+          curve: 'flat',
+          analogy: 'tank',
+          a: 0,
+          b: 1.5,
+          n: 12,
+          prompt: 'Level 1: Fill the Water Tank to exactly +12.0 Liters!',
+          hint: 'Hint: With a steady flow of 3 L/min, drag the purple Finish Flag to x = 4.0 (3 × 4 = 12 L).',
+          check: () => Math.abs(computeExactIntegral(state.a, state.b) - 12.0) <= 0.35
+        },
+        {
+          curve: 'wave',
+          analogy: 'blocks',
+          a: 0,
+          b: 2.5,
+          n: 24,
+          prompt: 'Level 2: Balance the green (+) hill and red (−) valley so the Net Total equals 0.0!',
+          hint: 'Hint: Drag the purple Finish Flag right past x = 6.0 until the negative red area cancels out the green hill!',
+          check: () => state.b > 4.5 && Math.abs(computeExactIntegral(state.a, state.b)) <= 0.25
+        },
+        {
+          curve: 'hill',
+          analogy: 'blocks',
+          a: 0,
+          b: 3.5,
+          n: 3,
+          prompt: 'Level 3: Make the blocky slice estimate match the smooth curve within 99% accuracy!',
+          hint: 'Hint: Increase the Number of Slices slider (or click "Make Slices Super Thin") until the gap disappears!',
+          check: () => {
+            const exact = computeExactIntegral(state.a, state.b);
+            const { approxSum } = computeSlices(state.a, state.b, state.n);
+            return Math.abs(approxSum - exact) / Math.max(1, Math.abs(exact)) <= 0.01;
+          }
+        }
+      ];
+
+      function loadGameLevel(idx) {
+        const lvl = GAME_LEVELS[idx % GAME_LEVELS.length];
+        document.getElementById('game-lvl-num').textContent = (idx % GAME_LEVELS.length) + 1;
+        document.getElementById('game-prompt').textContent = lvl.prompt;
+        document.getElementById('game-hint').textContent = lvl.hint;
+        document.getElementById('game-feedback').classList.add('hidden');
+
+        selectCurve(lvl.curve);
+        setAnalogy(lvl.analogy);
+        state.a = lvl.a;
+        state.b = lvl.b;
+        state.n = lvl.n;
+      }
+
+      function spawnConfetti() {
+        const w = mainCanvas.clientWidth;
+        const h = mainCanvas.clientHeight;
+        const colors = ['#10b981', '#0284c7', '#f59e0b', '#7c3aed'];
+        for (let i = 0; i < 45; i++) {
+          state.confetti.push({
+            x: w / 2 + (Math.random() - 0.5) * 180,
+            y: h / 2,
+            vx: (Math.random() - 0.5) * 320,
+            vy: -150 - Math.random() * 220,
+            size: 5 + Math.random() * 5,
+            color: colors[i % colors.length],
+            life: 1.0
+          });
+        }
+      }
+
+      document.getElementById('check-game').addEventListener('click', () => {
+        const lvl = GAME_LEVELS[state.gameLevel % GAME_LEVELS.length];
+        const fb = document.getElementById('game-feedback');
+        fb.classList.remove('hidden');
+
+        if (lvl.check()) {
+          state.gameScore += 100;
+          document.getElementById('game-score').textContent = state.gameScore;
+          fb.className = 'game-feedback success';
+          fb.textContent = '🎉 Nailed it! You mastered that concept! Loading next challenge...';
+          spawnConfetti();
+          setTimeout(() => {
+            state.gameLevel++;
+            loadGameLevel(state.gameLevel);
+          }, 1600);
+        } else {
+          fb.className = 'game-feedback retry';
+          fb.textContent = 'Almost there! Check the Plain-English Translator on the right and tweak your flags or slices.';
+        }
+      });
+
+      document.getElementById('skip-game').addEventListener('click', () => {
+        state.gameLevel++;
+        loadGameLevel(state.gameLevel);
+      });
+
+      // =========================================================================
+      // 15. 60FPS ANIMATION LOOP
+      // =========================================================================
+      let lastTime = 0;
+
+      function animate(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05) || 0.016;
+        lastTime = now;
+        state.animClock += dt;
+
+        // Smooth slice refinement animation (n -> 100)
+        if (state.isSmoothing) {
+          state.smoothProgress += dt * 0.6;
+          if (state.smoothProgress >= 1) {
+            state.n = 100;
+            state.isSmoothing = false;
+          } else {
+            const ease = 1 - Math.pow(1 - state.smoothProgress, 3);
+            state.n = Math.round(state.smoothStartN + (100 - state.smoothStartN) * ease);
+          }
+        }
+
+        // Sweep Finish flag playback
+        if (state.isPlayingFlow) {
+          state.b += state.flowDir * dt * 1.1;
+          if (state.b >= 4.8) { state.b = 4.8; state.flowDir = -1; }
+          if (state.b <= state.a + 0.1) { state.b = state.a + 0.1; state.flowDir = 1; }
+        }
+
+        // Update confetti particles
+        for (let i = state.confetti.length - 1; i >= 0; i--) {
+          const c = state.confetti[i];
+          c.x += c.vx * dt;
+          c.y += c.vy * dt;
+          c.vy += 460 * dt;
+          c.life -= dt * 0.85;
+          if (c.life <= 0) state.confetti.splice(i, 1);
+        }
+
+        renderMainCanvas();
+        if (!document.getElementById('tracker-section').classList.contains('hidden')) {
+          renderTrackerCanvas();
+        }
+        renderCompanionCanvas();
+        updateUI();
+
+        requestAnimationFrame(animate);
+      }
+
+      window.onload = function () {
+        resizeCanvases();
+        setStoryStep(1);
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
